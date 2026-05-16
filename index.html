@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte — Medición de Presión · Mecánica de Fluidos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:    #1a1a2e;
+    --mid:    #2d3561;
+    --accent: #c84b31;
+    --gold:   #e2a830;
+    --paper:  #faf7f2;
+    --rule:   #c9bfa8;
+    --light:  #f0ece4;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 15px;
+    line-height: 1.75;
+    padding: 0 0 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--mid);
+    color: #fff;
+    padding: 48px 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 18px,
+      rgba(255,255,255,.03) 18px, rgba(255,255,255,.03) 19px
+    );
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent));
+  }
+  .header-tag {
+    font-family: 'Source Serif 4', serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(26px, 4vw, 42px);
+    font-weight: 900;
+    line-height: 1.15;
+    max-width: 640px;
+    position: relative;
+  }
+  .header-sub {
+    margin-top: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,.6);
+    font-style: italic;
+    position: relative;
+  }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 860px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── SECTION TITLE ── */
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 52px 0 20px;
+  }
+  .sec-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sec-title h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--mid);
+    border-bottom: 2px solid var(--rule);
+    flex: 1;
+    padding-bottom: 6px;
+  }
+
+  p { margin-bottom: 14px; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-left: 4px solid var(--gold);
+    background: var(--light);
+    padding: 16px 20px;
+    margin: 24px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 14px;
+  }
+  .callout strong { color: var(--mid); font-weight: 600; }
+
+  /* ── FORMULA BOX ── */
+  .formula-box {
+    background: var(--ink);
+    color: #e8e4d9;
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 28px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    line-height: 2.2;
+    position: relative;
+    overflow: hidden;
+  }
+  .formula-box::before {
+    content: 'FÓRMULA';
+    position: absolute;
+    top: 8px; right: 14px;
+    font-size: 9px;
+    letter-spacing: .15em;
+    color: var(--gold);
+    font-family: 'Source Serif 4', serif;
+    font-style: normal;
+  }
+  .formula-box .eq { color: var(--gold); font-size: 18px; font-weight: bold; }
+  .formula-box .vars { color: rgba(255,255,255,.55); font-size: 12px; margin-top: 6px; }
+
+  /* ── TABLE ── */
+  .tbl-wrap {
+    overflow-x: auto;
+    margin: 28px 0;
+    border-radius: 8px;
+    box-shadow: 0 2px 16px rgba(0,0,0,.09);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 13.5px;
+  }
+  thead tr {
+    background: var(--mid);
+    color: #fff;
+  }
+  thead th {
+    padding: 13px 16px;
+    text-align: center;
+    font-family: 'Source Serif 4', serif;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  thead th:first-child { text-align: left; }
+  tbody tr { border-bottom: 1px solid var(--rule); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--light); }
+  tbody td {
+    padding: 13px 16px;
+    text-align: center;
+    color: var(--ink);
+  }
+  tbody td:first-child { text-align: left; font-weight: 600; color: var(--mid); }
+  .highlight-row td { background: #fff6ec; }
+  .note-cell { font-size: 11px; color: #888; font-style: italic; }
+
+  /* ── RESULTS GRID ── */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin: 28px 0;
+  }
+  .result-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .result-card .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: #888;
+    margin-bottom: 6px;
+  }
+  .result-card .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--mid);
+    line-height: 1.1;
+  }
+  .result-card .unit {
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .result-card.gold-top { border-top-color: var(--gold); }
+
+  /* ── CONCLUSION ── */
+  .conclusion {
+    background: var(--mid);
+    color: #e8e4d9;
+    border-radius: 10px;
+    padding: 32px 36px;
+    margin: 40px 0 20px;
+  }
+  .conclusion h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .conclusion p { color: rgba(255,255,255,.82); margin-bottom: 10px; font-size: 14px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: .08em;
+    margin-top: 60px;
+    border-top: 1px solid var(--rule);
+    padding-top: 24px;
+  }
+
+  @media print {
+    body { background: #fff; }
+    header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ ENCABEZADO ══════════ -->
+<header>
+  <div class="page">
+    <div class="header-tag">Laboratorio de Mecánica de Fluidos · Práctica Experimental</div>
+    <h1>Medición de Presión con Manómetro de Tubo en U</h1>
+    <p class="header-sub">Análisis comparativo en tuberías de diámetro nominal ½", 1" y 2½" &nbsp;·&nbsp; Altura manométrica h = 1.20 m</p>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ══════════ 1. OBJETIVO ══════════ -->
+  <div class="sec-title"><div class="sec-num">1</div><h2>Objetivo</h2></div>
+  <p>
+    Determinar experimentalmente la presión manométrica ejercida por una columna de agua a través de un manómetro de tubo en U, conectado sucesivamente a tres tuberías de diferente diámetro nominal (½", 1" y 2½"), y analizar la relación entre el diámetro, el volumen desplazado y la presión medida.
+  </p>
+
+  <!-- ══════════ 2. FUNDAMENTO TEÓRICO ══════════ -->
+  <div class="sec-title"><div class="sec-num">2</div><h2>Fundamento Teórico</h2></div>
+  <p>
+    Un <strong>manómetro de tubo en U</strong> es un instrumento que mide la diferencia de presión entre dos puntos a partir de la diferencia de nivel de un fluido manométrico. Cuando ambas ramas del manómetro están conectadas a un mismo punto (presión relativa respecto a la atmósfera), la presión manométrica se obtiene directamente de la altura de la columna de fluido:
+  </p>
+
+  <div class="formula-box">
+    <div class="eq">P = ρ · g · h</div>
+    <div class="vars">
+      ρ = densidad del fluido manométrico (agua = 1 000 kg/m³)<br>
+      g = aceleración gravitacional = 9.81 m/s²<br>
+      h = diferencia de altura leída en el manómetro (m)
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Principio fundamental:</strong> La presión medida por el manómetro depende <em>únicamente</em> de la altura de la columna y de la densidad del fluido. El diámetro de la tubería conectada <strong>no altera la presión</strong> registrada si la altura manométrica es la misma en los tres casos.
+  </div>
+
+  <p>
+    El volumen de fluido contenido en cada tubo sí varía con el diámetro, ya que el área de la sección transversal crece con el cuadrado del radio. El volumen teórico de un tubo cilíndrico es:
+  </p>
+
+  <div class="formula-box">
+    <div class="eq">V = (π / 4) · D² · L</div>
+    <div class="vars">
+      D = diámetro interior del tubo (m) &nbsp;·&nbsp; L = longitud del tubo = 1.20 m
+    </div>
+  </div>
+
+  <!-- ══════════ 3. MATERIALES Y EQUIPO ══════════ -->
+  <div class="sec-title"><div class="sec-num">3</div><h2>Materiales y Equipo</h2></div>
+  <p>Para el desarrollo de la práctica se utilizaron los siguientes elementos:</p>
+  <div class="callout">
+    <strong>Instrumento principal:</strong> Manómetro de tubo en U con fluido manométrico (agua).<br><br>
+    <strong>Sujetos de prueba:</strong> Tres tramos de tubería de PVC de diámetro nominal ½", 1" y 2½", cada uno con una longitud de 1.20 m.<br><br>
+    <strong>Auxiliares:</strong> Probeta graduada (mL), flexómetro, agua como fluido de trabajo, conexiones y accesorios de tubería.
+  </div>
+
+  <!-- ══════════ 4. DATOS EXPERIMENTALES ══════════ -->
+  <div class="sec-title"><div class="sec-num">4</div><h2>Datos Experimentales y Cálculos</h2></div>
+  <p>
+    A continuación se presentan los datos registrados durante la práctica, junto con los valores calculados para presión y las estimaciones teóricas de volumen para su comparación.
+  </p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Parámetro</th>
+          <th>Tubo ½"</th>
+          <th>Tubo 1"</th>
+          <th>Tubo 2½"</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Diámetro nominal</td>
+          <td>½ pulgada</td>
+          <td>1 pulgada</td>
+          <td>2½ pulgadas</td>
+        </tr>
+        <tr>
+          <td>Diámetro interior aprox. (mm)</td>
+          <td>15.8 mm</td>
+          <td>27.0 mm</td>
+          <td>63.5 mm</td>
+        </tr>
+        <tr>
+          <td>Longitud del tubo (m)</td>
+          <td>1.20 m</td>
+          <td>1.20 m</td>
+          <td>1.20 m</td>
+        </tr>
+        <tr>
+          <td>Altura manométrica <em>h</em> (m)</td>
+          <td>1.20 m</td>
+          <td>1.20 m</td>
+          <td>1.20 m</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>Volumen medido (mL)</td>
+          <td>300 mL</td>
+          <td>500 mL</td>
+          <td>3 385 mL</td>
+        </tr>
+        <tr>
+          <td>Volumen teórico (mL)</td>
+          <td>≈ 235 mL</td>
+          <td>≈ 687 mL</td>
+          <td>≈ 3 800 mL</td>
+        </tr>
+        <tr>
+          <td class="note-cell">Diferencia experimental / teórica</td>
+          <td class="note-cell">+28 %</td>
+          <td class="note-cell">−27 %</td>
+          <td class="note-cell">−11 %</td>
+        </tr>
+        <tr class="highlight-row">
+          <td><strong>Presión calculada (Pa)</strong></td>
+          <td><strong>11 772 Pa</strong></td>
+          <td><strong>11 772 Pa</strong></td>
+          <td><strong>11 772 Pa</strong></td>
+        </tr>
+        <tr>
+          <td>Presión en kPa</td>
+          <td>11.77 kPa</td>
+          <td>11.77 kPa</td>
+          <td>11.77 kPa</td>
+        </tr>
+        <tr>
+          <td>Presión en cm H₂O</td>
+          <td>120 cmH₂O</td>
+          <td>120 cmH₂O</td>
+          <td>120 cmH₂O</td>
+        </tr>
+        <tr>
+          <td>Presión en PSI (aprox.)</td>
+          <td>1.71 PSI</td>
+          <td>1.71 PSI</td>
+          <td>1.71 PSI</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════ 5. RESULTADOS ══════════ -->
+  <div class="sec-title"><div class="sec-num">5</div><h2>Resultados Principales</h2></div>
+
+  <div class="results-grid">
+    <div class="result-card">
+      <div class="label">Presión Manométrica</div>
+      <div class="value">11.77</div>
+      <div class="unit">kPa — igual en los 3 tubos</div>
+    </div>
+    <div class="result-card gold-top">
+      <div class="label">Altura de columna</div>
+      <div class="value">1.20</div>
+      <div class="unit">m de columna de agua</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Mayor volumen medido</div>
+      <div class="value">3 385</div>
+      <div class="unit">mL — Tubo 2½"</div>
+    </div>
+    <div class="result-card gold-top">
+      <div class="label">Menor volumen medido</div>
+      <div class="value">300</div>
+      <div class="unit">mL — Tubo ½"</div>
+    </div>
+  </div>
+
+  <!-- ══════════ 6. ANÁLISIS ══════════ -->
+  <div class="sec-title"><div class="sec-num">6</div><h2>Análisis de Resultados</h2></div>
+
+  <p>
+    <strong>Presión:</strong> Los tres sujetos de prueba registraron la misma presión manométrica de <strong>11 772 Pa (≈ 11.77 kPa)</strong>. Esto es coherente con la teoría hidrostática: el manómetro de tubo en U responde a la columna de fluido (h = 1.20 m), que es idéntica en los tres experimentos sin importar el diámetro de la tubería conectada. El diámetro afecta la velocidad del flujo y la capacidad volumétrica, pero no la presión estática en el punto de medición.
+  </p>
+
+  <p>
+    <strong>Volumen — Tubo ½":</strong> El valor medido (300 mL) supera al volumen teórico calculado (≈ 235 mL). La diferencia puede explicarse por volumen adicional en los accesorios de conexión, longitud efectiva ligeramente mayor a 1.20 m, o tolerancias del diámetro interior del tubo PVC.
+  </p>
+
+  <p>
+    <strong>Volumen — Tubo 1":</strong> El volumen medido (500 mL) quedó por debajo del teórico (≈ 687 mL). Posiblemente el tubo no se llenó por completo, o el diámetro interior real es menor al nominal estándar (los tubos cédula 40 de 1" tienen interior ≈ 26.6 mm, lo que puede diferir).
+  </p>
+
+  <p>
+    <strong>Volumen — Tubo 2½":</strong> Con 3 385 mL medidos frente a ≈ 3 800 mL teóricos, la aproximación es la más cercana de las tres pruebas (−11 %), dentro de un margen experimental aceptable considerando la capacidad de la probeta y las pérdidas por vaciado.
+  </p>
+
+  <div class="callout">
+    <strong>Observación clave:</strong> Las variaciones en volumen entre valores experimentales y teóricos se encuentran dentro de rangos aceptables para un laboratorio de ingeniería (±30 %), atribuibles a errores instrumentales, tolerancias dimensionales de los tubos y condiciones del experimento.
+  </div>
+
+  <!-- ══════════ 7. CONCLUSIONES ══════════ -->
+  <div class="sec-title"><div class="sec-num">7</div><h2>Conclusiones</h2></div>
+
+  <div class="conclusion">
+    <h3>Conclusiones de la Práctica</h3>
+    <p>
+      1. La presión medida con el manómetro de tubo en U resultó ser <strong>11 772 Pa (11.77 kPa)</strong> para los tres sujetos de prueba, confirmando que la presión hidrostática depende exclusivamente de la altura de la columna de fluido y no del diámetro de la tubería.
+    </p>
+    <p>
+      2. El volumen de fluido contenido en cada tubo aumenta considerablemente con el diámetro: de ≈ 300 mL en el tubo de ½" a 3 385 mL en el de 2½", evidenciando la relación cuadrática entre diámetro y área transversal.
+    </p>
+    <p>
+      3. Las diferencias entre los volúmenes medidos y los calculados teóricamente se atribuyen a tolerancias dimensionales de los tubos PVC, volumen de accesorios y errores de medición con la probeta graduada, lo cual es esperado en condiciones de laboratorio.
+    </p>
+    <p>
+      4. El manómetro de tubo en U demostró ser un instrumento confiable y de fácil lectura para la medición de presiones manométricas en fluidos en reposo.
+    </p>
+  </div>
+
+  <!-- ══════════ 8. REFERENCIAS ══════════ -->
+  <div class="sec-title"><div class="sec-num">8</div><h2>Referencias</h2></div>
+  <p>
+    Munson, B. R., Young, D. F., & Okiishi, T. H. (2013). <em>Fundamentals of Fluid Mechanics</em> (7.ª ed.). Wiley.<br>
+    Cengel, Y. A., & Cimbala, J. M. (2018). <em>Mecánica de Fluidos: Fundamentos y Aplicaciones</em> (4.ª ed.). McGraw-Hill.<br>
+    White, F. M. (2016). <em>Fluid Mechanics</em> (8.ª ed.). McGraw-Hill.
+  </p>
+
+</div><!-- /page -->
+
+<footer>
+  <div class="page">
+    Mecánica de Fluidos · Laboratorio Experimental &nbsp;·&nbsp; Medición de Presión con Manómetro de Tubo en U<br>
+    Los cálculos se basan en ρ(agua) = 1 000 kg/m³ · g = 9.81 m/s² · h = 1.20 m
+  </div>
+</footer>
+
+</body>
+</html>
